@@ -56,7 +56,15 @@ main{max-width:960px;margin:0 auto;padding:14px 14px 10px}
 .face{grid-area:1/1;background:var(--paper);border:2px solid var(--red);border-radius:24px;padding:12px;
   display:flex;flex-direction:column;gap:8px;min-width:0;
   backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.back{transform:rotateY(180deg);background:var(--green-soft);border-color:var(--green);justify-content:center;text-align:center}
+/* Correctif Safari iPhone : la face cachée est vraiment masquée à mi-rotation,
+   sinon le voile, les rubans et le nœud du recto transparaissent sur le verso */
+.face, .face *{-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.front{transform:rotateY(0deg) translateZ(1px);-webkit-transform:rotateY(0deg) translateZ(1px)}
+.front, .back{transition:visibility 0s linear .3s}
+.back{visibility:hidden}
+.card.flipped .front{visibility:hidden}
+.card.flipped .back{visibility:visible}
+.back{transform:rotateY(180deg) translateZ(1px);-webkit-transform:rotateY(180deg) translateZ(1px);background:var(--green-soft);border-color:var(--green);justify-content:center;text-align:center}
 /* --- Carte réservée : emballée comme un cadeau --- */
 .front{position:relative}
 .wrap{display:none;position:absolute;inset:0;border-radius:22px;pointer-events:none;z-index:2;
@@ -121,7 +129,7 @@ main{max-width:960px;margin:0 auto;padding:14px 14px 10px}
 .notes p{margin:0}
 
 @media (prefers-reduced-motion: reduce){
-  .inner,.bar>i,.pic img{transition:none}
+  .inner,.bar>i,.pic img,.front,.back{transition:none}
   @keyframes hop{0%,100%{opacity:.35}50%{opacity:1}}
 }
 </style>
